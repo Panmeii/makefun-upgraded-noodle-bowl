@@ -37,6 +37,19 @@ function verifyGate(text: string): string[] {
   }
   if (!/variations/i.test(text)) problems.push("no variations section");
   if (!/tips/i.test(text)) problems.push("no tips section");
+  // Every component the brief demands must be present by name, not just
+  // implied: a broth boost, a protein, vegetables, an egg and toppings.
+  for (const section of ["broth boost", "protein", "vegetables", "egg", "toppings"]) {
+    if (!text.toLowerCase().includes(section)) {
+      problems.push(`missing section: ${section}`);
+    }
+  }
+  // Cooking steps must be timed: at least three time mentions (min/seconds)
+  // across the numbered steps, so a beginner can follow the heat and timing.
+  const timedSteps = (text.match(/\d+(\.\d+)?\s*(min|seconds?)/gi) ?? []).length;
+  if (timedSteps < 3) {
+    problems.push(`only ${timedSteps} timed steps, need at least 3`);
+  }
   return problems;
 }
 
